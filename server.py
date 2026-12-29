@@ -1064,6 +1064,107 @@ SUPPORT_CONTACTS = {
     ],
 }
 
+# =========================
+# AdSense審査用・静的解説ページ（/about, /guide, /cases, /faq, /hotlines）
+# =========================
+INFO_PAGE_STYLE = """
+<style>
+  :root {
+    --bg: #fff7ed;
+    --card: #ffffff;
+    --text: #292524;
+    --muted: #78716c;
+    --accent: #ea580c;
+    --border: #fed7aa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 20px 16px 48px; }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .brand { font-weight: 800; font-size: 1.15rem; color: #c2410c; text-decoration: none; }
+  nav { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.9rem; }
+  nav a { color: var(--text); text-decoration: none; padding: 4px 8px; border-radius: 6px; }
+  nav a:hover { background: #ffedd5; color: #c2410c; }
+  main {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 24px 20px; box-shadow: 0 3px 12px rgba(234,88,12,0.07);
+  }
+  h1 { font-size: 1.42rem; margin: 0 0 14px; }
+  h2 { font-size: 1.12rem; margin: 24px 0 10px; border-left: 4px solid var(--accent); padding-left: 10px; }
+  h3 { font-size: 1.0rem; margin: 18px 0 6px; }
+  p, li { font-size: 0.95rem; }
+  ul { padding-left: 20px; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.92rem; }
+  th, td { border: 1px solid var(--border); padding: 10px; text-align: left; vertical-align: top; }
+  th { background: #ffedd5; color: #9a3412; }
+  .note {
+    background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px;
+    padding: 12px 14px; margin: 16px 0; font-size: 0.9rem; color: #78350f;
+  }
+  footer {
+    margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border);
+    font-size: 0.85rem; color: var(--muted); text-align: center;
+  }
+  footer a { color: #c2410c; text-decoration: none; margin: 0 6px; }
+  .btn-top {
+    display: inline-block; margin-top: 18px; background: linear-gradient(135deg, #f97316, #ea580c);
+    color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 0.94rem;
+  }
+</style>
+"""
+
+
+def _render_info_page(title: str, body_html: str) -> HTMLResponse:
+    html = f"""<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title}｜トラマネ（トラブルマネジメント）</title>
+  {INFO_PAGE_STYLE}
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">トラマネ（トラブルマネジメント）</a>
+      <nav>
+        <a href="/about">トラマネとは</a>
+        <a href="/guide">使い方</a>
+        <a href="/cases">相談事例・解説</a>
+        <a href="/faq">よくある質問</a>
+        <a href="/hotlines">公的窓口</a>
+      </nav>
+    </header>
+    <main>
+      {body_html}
+      <p><a class="btn-top" href="/">← アプリ（判定画面）に戻る</a></p>
+    </main>
+    <footer>
+      <div>
+        <a href="/">トップ</a>｜
+        <a href="/about">トラマネとは</a>｜
+        <a href="/guide">使い方ガイド</a>｜
+        <a href="/cases">よくある相談事例</a>｜
+        <a href="/faq">FAQ</a>｜
+        <a href="/hotlines">公的相談窓口</a>
+      </div>
+      <p style="margin-top:8px;">© トラマネ（トラブルマネジメント） / お問い合わせ: {SUPPORT_EMAIL}</p>
+    </footer>
+  </div>
+</body>
+</html>"""
+    return HTMLResponse(content=html)
+
+
 HTML_PAGE = r"""
 <!DOCTYPE html>
 <html lang="ja">
@@ -1085,7 +1186,7 @@ HTML_PAGE = r"""
     --bg:#fff7ed; --card:#ffffff; --primary:#ea580c; --primary-dark:#c2410c;
     --accent:#f97316; --danger:#dc2626; --text:#292524; --muted:#78716c; --border:#fed7aa;
   }
-  * { box-sizing: border-box; }
+- { box-sizing: border-box; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     margin: 0;
@@ -1419,6 +1520,9 @@ HTML_PAGE = r"""
 
   .support-mail-card { background: linear-gradient(135deg, #fff7ed, #ffedd5); border: 1.5px solid #fdba74; border-radius: 14px; padding: 15px; }
   .footer { text-align: center; font-size: 0.78rem; color: var(--muted); padding: 12px 0; }
+  .footer-links { margin-bottom: 6px; font-size: 0.82rem; }
+  .footer-links a { color: #c2410c; text-decoration: none; font-weight: 700; margin: 0 4px; }
+  .footer-links a:hover { text-decoration: underline; }
 
   @media (max-width: 540px) {
     .action-grid { grid-template-columns: 1fr; }
@@ -1952,7 +2056,9 @@ HTML_PAGE = r"""
           相談内容および診断結果の履歴は、プライバシー保護のため<strong>ご利用の端末内（ブラウザのlocalStorage）のみ</strong>に保存され、運営サーバーには保存されません。<br><br>
           <strong>3. 外部APIへのデータ送信（重要）</strong><br>
           判定処理を行うため、ユーザーが入力・送信したテキスト・画像・音声データは、<strong>Google Gemini API（Google LLC）</strong>へ送信されます。決済処理には <strong>Stripe</strong> を利用します。<br><br>
-          <strong>4. お問い合わせ・削除請求</strong><br>
+          <strong>4. 広告配信について（Google AdSense）</strong><br>
+          本サイトでは、第三者配信の広告サービス（Google AdSense）を利用する場合があります。Googleなどの第三者配信事業者は、ユーザーの過去のアクセス情報（Cookie）に基づいて広告を配信することがあります。ユーザーは広告設定からパーソナライズ広告を無効にできます。<br><br>
+          <strong>5. お問い合わせ・削除請求</strong><br>
           データの取り扱いや削除に関するお問い合わせは <span id="privacySupportMail">securitysupport53@gmail.com</span> までご連絡ください。
         </div>
       </div>
@@ -1968,6 +2074,13 @@ HTML_PAGE = r"""
   </div>
 
   <div class="footer">
+    <div class="footer-links">
+      <a href="/about">トラマネとは</a>｜
+      <a href="/guide">使い方ガイド</a>｜
+      <a href="/cases">よくある相談事例</a>｜
+      <a href="/faq">FAQ</a>｜
+      <a href="/hotlines">公的相談窓口</a>
+    </div>
     © トラブルマネジメント（トラマネ） / 免責：AI参考判定であり法的助言・価格保証ではありません
   </div>
 </div>
@@ -3631,6 +3744,136 @@ self.addEventListener("fetch", event => {{
 # =========================
 # ルーティング
 # =========================
+@app.get("/about", response_class=HTMLResponse)
+async def page_about():
+    return _render_info_page(
+        "トラマネとは",
+        """
+        <h1>トラブルマネジメント（トラマネ）とは</h1>
+        <p>「これって本当に大丈夫かな？」「誰かに相談したいけれど、いきなり弁護士や公的窓口へ電話するのはハードルが高い」——トラマネは、そんな日常の小さな違和感を整理するためのAIサポートWebアプリです。</p>
+        <p>訪問販売や電話勧誘、就職・転職時の労働条件、保険や通信プランの比較、そして「これって詐欺かも？」という不審な連絡まで、4つのジャンルに分けて注意すべきポイントや確認手順を分かりやすく整理します。</p>
+        <h2>私たちの基本方針（中立性と透明性）</h2>
+        <ul>
+          <li><strong>特定の企業・サービスを推さない中立姿勢：</strong>AIの判定結果に特定の企業への誘導や宣伝を混ぜず、一般的な比較視点・確認ポイントのみを提示します。</li>
+          <li><strong>法的判断は行わない参考情報：</strong>本アプリは弁護士法上の法律相談・代理交渉・法的断定を行うものではありません。最終的な判断や対応は、公的窓口や専門家へご相談いただくための「事前整理ツール」として設計しています。</li>
+          <li><strong>プライバシー配慮：</strong>相談履歴はサーバーではなくご利用の端末内（ブラウザ）にのみ保存されます。</li>
+        </ul>
+        <div class="note">
+          <strong>広告配信について（Google AdSense）：</strong><br />
+          本サイトでは、第三者配信の広告サービス（Google AdSense）を利用する場合があります。Googleなどの第三者配信事業者は、ユーザーの過去のアクセス情報（Cookie）に基づいて広告を配信することがあります。ユーザーは広告設定からパーソナライズ広告を無効にできます。
+        </div>
+        """,
+    )
+
+
+@app.get("/guide", response_class=HTMLResponse)
+async def page_guide():
+    return _render_info_page(
+        "使い方ガイド",
+        """
+        <h1>トラマネの使い方・安全な利用ガイド</h1>
+        <h2>ステップ1：相談ジャンルを選ぶ</h2>
+        <p>トップ画面の4つのカード（ハラスメント・悪質勧誘／就職・労働契約／他社価格・内容比較／どっちか迷う相談）から、状況に一番近いものを選びます。</p>
+        <h2>ステップ2：相談方法を選ぶ</h2>
+        <ul>
+          <li><strong>テキスト：</strong>契約文面やSMS・LINEの内容を貼り付けて相談（1pt／無料プランは300文字まで）。</li>
+          <li><strong>写真・画像：</strong>見積書、求人票、契約書、スクショをアップロードまたはその場で撮影（5pt/枚／無料1枚・有料最大10枚）。</li>
+          <li><strong>音声ファイル／その場で録音（有料プラン限定）：</strong>営業電話や面談の録音を送信（1分=1pt切上・30分超は超過分加算）。</li>
+        </ul>
+        <h2>ステップ3：送信前の匿名化・証拠保全</h2>
+        <p>氏名・住所・口座番号・マイナンバー・クレジットカード番号などの個人情報は、送信前に黒塗りや伏せ字にしておくことをおすすめします。違法に取得した録音・画像データのアップロードはご遠慮ください。</p>
+        <h2>ステップ4：結果の活用と公的窓口の確認</h2>
+        <p>診断結果の「まずこれ」「確認・要注意ポイント」「次に確認すべき行動」を読み、必要に応じてメモを保存したうえで、公的相談窓口（188 / #9110 / 労働条件相談ほっとライン / 法テラス等）へ相談しましょう。</p>
+        """,
+    )
+
+
+@app.get("/cases", response_class=HTMLResponse)
+async def page_cases():
+    return _render_info_page(
+        "よくある相談事例・解説",
+        """
+        <h1>よくある相談事例と確認すべきポイント</h1>
+        <h2>① ハラスメント・悪質勧誘（訪問販売・電話営業）</h2>
+        <p><strong>よくある状況：</strong>「今日中に契約しないと割引がなくなる」「今すぐ決めてほしい」と急かされる、断っているのに引き止められる。</p>
+        <ul>
+          <li>会社名・担当者名・商品名・総額（分割手数料含む）を明示しているか</li>
+          <li>契約書面（法定書面）を受け取ったか、クーリング・オフの記載があるか</li>
+          <li>やり取りの日時・相手の発言・SMSや通話履歴をメモで残しているか</li>
+        </ul>
+        <p><strong>相談の目安：</strong>契約の取り消しや強引な勧誘に迷ったときは、消費者ホットライン（188）や警察相談専用電話（#9110）への相談を検討しましょう。</p>
+
+        <h2>② 就職・労働契約（求人票・固定残業代）</h2>
+        <p><strong>よくある状況：</strong>「月給に固定残業代〇〇時間分を含む」と書かれているが、超過分の支払いや基本給の内訳が分かりにくい。</p>
+        <ul>
+          <li>基本給と固定残業代（金額・時間数）が明確に分けて記載されているか</li>
+          <li>固定残業時間を超えた分は別途支給される旨が書かれているか</li>
+          <li>雇用期間・試用期間・社会保険・休日・転勤範囲が求人票と一致しているか</li>
+        </ul>
+        <p><strong>相談の目安：</strong>サインする前に企業へ書面で確認し、違和感やトラブルがある場合は労働条件相談ほっとライン（0120-811-610）や総合労働相談コーナーへ相談しましょう。</p>
+
+        <h2>③ 他社価格・内容比較（通信・ウォーターサーバー・保険）</h2>
+        <p><strong>よくある状況：</strong>1社から「お得です」と提案されたが、月額料金以外の縛りやオプション費用が見えにくい。</p>
+        <ul>
+          <li>最低利用期間（縛り）と途中解約金・端末残債の有無</li>
+          <li>初月・キャンペーン終了後の通常料金（実質月額）</li>
+          <li>必須でないオプション（補償・サポートパック等）が含まれていないか</li>
+        </ul>
+        <p><strong>相談の目安：</strong>その場で契約せず、必ず各社の公式サイトや公式サポート窓口で最新条件を比較検討しましょう。</p>
+
+        <h2>④ どっちか迷う相談（不審なSMS・架空請求・詐欺チェック）</h2>
+        <p><strong>よくある状況：</strong>「未払い料金があります」「アカウントが停止されます」とSMSやメールが届き、URLが貼られている。</p>
+        <ul>
+          <li>リンク先のURLが公式サイトのドメインと一致しているか（むやみにタップしない）</li>
+          <li>電話をかける前に、自分で検索した公式の問い合わせ番号か確認する</li>
+          <li>電子マネー・暗号資産・個人口座への即時振込を求めていないか</li>
+        </ul>
+        <p><strong>相談の目安：</strong>少しでも不審に感じたら、URLは開かず警察相談専用電話（#9110）や消費生活センター（188）へ相談しましょう。</p>
+        """,
+    )
+
+
+@app.get("/faq", response_class=HTMLResponse)
+async def page_faq():
+    return _render_info_page(
+        "よくある質問（Q&A）",
+        """
+        <h1>よくある質問（Q&A）</h1>
+        <h3>Q. AIの判定は法律的なアドバイスになりますか？</h3>
+        <p>いいえ。本アプリの判定は一般的な情報整理・注意ポイントの提示を行う参考情報であり、弁護士法上の法的助言・代理交渉・法的断定ではありません。最終的な判断は公的窓口や弁護士等の専門家へご確認ください。</p>
+        <h3>Q. 無料プランと有料プランの違いは何ですか？</h3>
+        <p>無料プランは1日2回・300文字・画像1枚まで（広告あり・音声不可）です。お試しプラン（初月¥500・月150pt→翌月¥900自動更新）、有料プラン（月額¥900・月300pt）、ファミリー（月額¥2,500・最大4人・各200pt）では、画像最大10枚・音声1分=1pt・追質問・広告非表示が利用できます。</p>
+        <h3>Q. 相談した内容はサーバーに保存されますか？</h3>
+        <p>プライバシー保護のため、相談履歴はご利用の端末内（ブラウザのlocalStorage）のみに保存されます。判定処理のため、送信されたデータはGoogle Gemini APIへ送信されます。</p>
+        <h3>Q. いつでも解約できますか？</h3>
+        <p>はい。メニューの「利用規約・免責・解約」または Stripe Customer Portal からいつでも解約手続きが可能です。次回更新日前に解約すれば翌月の請求は発生しません。</p>
+        """,
+    )
+
+
+@app.get("/hotlines", response_class=HTMLResponse)
+async def page_hotlines():
+    return _render_info_page(
+        "公的相談窓口まとめ",
+        """
+        <h1>公的相談窓口のご案内（いつ・どこに相談すべきか）</h1>
+        <p>トラマネの判定で不安が残る場合や、すでに契約・被害が発生している場合は、速やかに以下の公的窓口へご相談ください。</p>
+        <table>
+          <thead>
+            <tr><th>窓口名</th><th>連絡先</th><th>主な相談内容</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>消費者ホットライン</strong></td><td><strong>188</strong>（局番なし）</td><td>訪問販売・電話勧誘・契約条件・クーリング・オフ等の相談（最寄りの消費生活センターへ接続）</td></tr>
+            <tr><td><strong>警察相談専用電話</strong></td><td><strong>#9110</strong></td><td>詐欺・フィッシング・架空請求の疑い、脅迫・つきまとい等、身の危険を感じるとき</td></tr>
+            <tr><td><strong>労働条件相談ほっとライン</strong></td><td><strong>0120-811-610</strong></td><td>労働条件・残業代・賃金未払い・就業環境の相談</td></tr>
+            <tr><td><strong>総合労働相談コーナー</strong></td><td>最寄りの労働局・労基署</td><td>解雇・ハラスメント・労働契約トラブルの相談</td></tr>
+            <tr><td><strong>法テラス</strong></td><td><strong>0570-078374</strong></td><td>どこに相談すべきか迷うとき、法的対処や弁護士紹介を検討したいとき</td></tr>
+          </tbody>
+        </table>
+        """,
+    )
+
+
 @app.get("/favicon.ico")
 def favicon_ico():
     return Response(
