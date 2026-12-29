@@ -3777,58 +3777,66 @@ async def stripe_webhook(request: Request):
     except Exception as e:
         return JSONResponse({"error": f"署名検証失敗: {e}"}, status_code=400)
 
-    event_id = event.get("id", "")
-    event_type = event.get("type", "")
-    data_obj = (event.get("data") or {}).get("object") or {}
+    event_dict = event.to_dict() if hasattr(event, "to_dict") else dict(event)
+    event_id = event_dict.get("id", "")
+    event_type = event_dict.get("type", "")
+    data_obj = ((event_dict.get("data") or {}).get("object")) or {}
 
-    with get_conn() as conn:
-        inserted = conn.execute(
-            "INSERT OR IGNORE INTO stripe_events (event_id, event_type, processed_at) VALUES (?, ?, ?)",
-            (event_id, event_type, now_jst().isoformat()),
-        ).rowcount
-        conn.commit()
-        if inserted == 0:
-            return JSONResponse({"ok": True, "duplicate": True})
+    try:
+        with get_conn() as conn:
+            inserted = conn.execute(
+                "INSERT OR IGNORE INTO stripe_events (event_id, event_type, processed_at) VALUES (?, ?, ?)",
+                (event_id, event_type, now_jst().isoformat()),
+            ).rowcount
+            conn.commit()
+            if inserted == 0:
+                return JSONResponse({"ok": True, "duplicate": True})
 
-    if event_type == "checkout.session.completed":
-        meta = data_obj.get("metadata") or {}
-        uid = meta.get("user_id") or data_obj.get("client_reference_id") or ""
-        target = meta.get("target_plan") or "pro"
-        customer_id = data_obj.get("customer") or ""
-        subscription_id = data_obj.get("subscription") or ""
-        if uid:
-            if target == "addon":
-                user = get_or_create_user(uid)
-                plan = user["plan"] if is_paid_plan(user["plan"]) else "pro"
-                if customer_id:
-                    with get_conn() as conn:
-                        conn.execute("UPDATE users SET stripe_customer_id = ? WHERE user_id = ?", (customer_id, uid))
-                        conn.commit()
-                add_bonus_credits(uid, plan, ADDON_PACK_CREDITS)
-            else:
-                _apply_plan_activation(uid, target, customer_id=customer_id, subscription_id=subscription_id)
+        if event_type == "checkout.session.completed":
+            meta = data_obj.get("metadata") or {}
+            uid = meta.get("user_id") or data_obj.get("client_reference_id") or ""
+            target = meta.get("target_plan") or "pro"
+            customer_id = data_obj.get("customer") or ""
+            subscription_id = data_obj.get("subscription") or ""
+            if uid:
+                if target == "addon":
+                    user = get_or_create_user(uid)
+                    plan = user["plan"] if is_paid_plan(user["plan"]) else "pro"
+                    if customer_id:
+                        with get_conn() as conn:
+                            conn.execute("UPDATE users SET stripe_customer_id = ? WHERE user_id = ?", (customer_id, uid))
+                            conn.commit()
+                    add_bonus_credits(uid, plan, ADDON_PACK_CREDITS)
+                else:
+                    _apply_plan_activation(uid, target, customer_id=customer_id, subscription_id=subscription_id)
 
-    elif event_type == "invoice.paid":
-        customer_id = data_obj.get("customer") or ""
-        subscription_id = data_obj.get("subscription") or ""
-        lines = ((data_obj.get("lines") or {}).get("data")) or []
-        price_id = ""
-        if lines:
-            price_id = ((lines[0].get("price") or {}).get("id")) or ""
-        user = _find_user_by_stripe_ids(customer_id=customer_id, subscription_id=subscription_id)
-        if user:
-            uid = user["user_id"]
-            mapped_plan = _target_from_price_id(price_id) if price_id else user["plan"]
-            if mapped_plan in ("trial", "pro", "family"):
-                _apply_plan_activation(uid, mapped_plan, customer_id=customer_id, subscription_id=subscription_id)
-                reset_monthly_used_credits(uid, mapped_plan)
+        elif event_type == "invoice.paid":
+            customer_id = data_obj.get("customer") or ""
+            subscription_id = data_obj.get("subscription") or ""
+            lines = ((data_obj.get("lines") or {}).get("data")) or []
+            price_id = ""
+            if lines:
+                price_id = (((lines[0] or {}).get("price") or {}).get("id")) or ""
+            user = _find_user_by_stripe_ids(customer_id=customer_id, subscription_id=subscription_id)
+            if user:
+                uid = user["user_id"]
+                mapped_plan = _target_from_price_id(price_id) if price_id else user["plan"]
+                if mapped_plan in ("trial", "pro", "family"):
+                    _apply_plan_activation(uid, mapped_plan, customer_id=customer_id, subscription_id=subscription_id)
+                    reset_monthly_used_credits(uid, mapped_plan)
 
-    elif event_type in ("customer.subscription.deleted", "invoice.payment_failed"):
-        customer_id = data_obj.get("customer") or ""
-        subscription_id = data_obj.get("id") if event_type == "customer.subscription.deleted" else (data_obj.get("subscription") or "")
-        _downgrade_to_free_by_stripe(customer_id=customer_id, subscription_id=subscription_id)
+        elif event_type in ("customer.subscription.deleted", "invoice.payment_failed"):
+            customer_id = data_obj.get("customer") or ""
+            subscription_id = (
+                data_obj.get("id")
+                if event_type == "customer.subscription.deleted"
+                else (data_obj.get("subscription") or "")
+            )
+            _downgrade_to_free_by_stripe(customer_id=customer_id, subscription_id=subscription_id)
 
-    return JSONResponse({"ok": True})
+        return JSONResponse({"ok": True})
+    except Exception as e:
+        return JSONResponse({"error": f"Webhook処理エラー: {e}"}, status_code=500)
 
 
 @app.post("/api/admin/login")
