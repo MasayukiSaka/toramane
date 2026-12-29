@@ -68,6 +68,11 @@ OPERATOR_TEL = os.environ.get("OPERATOR_TEL", "請求があった場合、遅滞
 APP_NAME_FULL = "トラブルマネジメント"
 APP_NAME_SHORT = "トラマネ"
 ICON_VERSION = os.environ.get("ICON_VERSION", "20261229-1")
+ADSENSE_CLIENT_ID = "ca-pub-6822772804243165"
+ADSENSE_SCRIPT_TAG = (
+    f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT_ID}" '
+    f'crossorigin="anonymous"></script>'
+)
 
 
 def _env_clean(name: str) -> str:
@@ -1077,7 +1082,7 @@ INFO_PAGE_STYLE = """
     --accent: #ea580c;
     --border: #fed7aa;
   }
-  * { box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: border-box; }
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
@@ -1130,6 +1135,7 @@ def _render_info_page(title: str, body_html: str) -> HTMLResponse:
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title}｜トラマネ（トラブルマネジメント）</title>
+  {ADSENSE_SCRIPT_TAG}
   {INFO_PAGE_STYLE}
 </head>
 <body>
@@ -1181,12 +1187,13 @@ HTML_PAGE = r"""
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=__ICON_V__">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=__ICON_V__">
 <title>トラブルマネジメント（トラマネ）</title>
+__ADSENSE_SCRIPT__
 <style>
   :root {
     --bg:#fff7ed; --card:#ffffff; --primary:#ea580c; --primary-dark:#c2410c;
     --accent:#f97316; --danger:#dc2626; --text:#292524; --muted:#78716c; --border:#fed7aa;
   }
-- { box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: border-box; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     margin: 0;
@@ -3696,7 +3703,7 @@ HTML_PAGE = r"""
 </script>
 </body>
 </html>
-""".replace("__ICON_V__", ICON_VERSION)
+""".replace("__ICON_V__", ICON_VERSION).replace("__ADSENSE_SCRIPT__", ADSENSE_SCRIPT_TAG)
 
 MANIFEST_JSON = {
     "name": APP_NAME_FULL,
